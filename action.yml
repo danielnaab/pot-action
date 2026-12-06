@@ -11,14 +11,22 @@ inputs:
     description: NAME=value lines for pot's process only (for example a secret's value); pot passes on only those a kit asks for
     required: false
     default: ""
+  export:
+    description: pot-action/export's artifact, a folder holding root.tar, image.tar and SHA256SUMS (outside the checkout, under RUNNER_TEMP); when given, root and image are taken from it
+    required: false
+    default: ""
   root:
-    description: The exported root, a folder built where Nix is (a root's passthru.export; docs/reference/release.md#a-root-for-a-host-without-nix)
+    description: The exported root, a folder built where Nix is (a root's passthru.export; docs/reference/release.md#a-root-for-a-host-without-nix), outside the checkout; unused with export
     required: false
-    default: .pot/root
+    default: ""
   image:
-    description: The root's closure image, a file (passthru.export.passthru.image streamed to a tar), fetched before this step
+    description: The root's closure image, a file (passthru.export.passthru.image streamed to a tar), fetched before this step; unused with export
     required: false
-    default: .pot/image.tar
+    default: ""
+  working-directory:
+    description: Where pot runs (the checkout), relative to the workspace
+    required: false
+    default: .
   engine:
     description: docker (the default; ubuntu-24.04's rootless podman 4.9.3 refuses pot's runroot) or podman
     required: false
@@ -48,10 +56,26 @@ runs:
         url=${POT_URL:-https://github.com/danielnaab/pot/releases/download/v$POT_VERSION/pot-$POT_VERSION-$(uname -m)-linux.tar.gz}
         home=$("$GITHUB_ACTION_PATH/install.sh" "$POT_VERSION" "$POT_SHA256" "$url" "$RUNNER_TEMP/pot")
         echo "home=$home" >> "$GITHUB_OUTPUT"
+    - name: Unpack the export
+      id: export
+      shell: bash
+      env:
+        POT_EXPORT: ${{ inputs.export }}
+        POT_ROOT: ${{ inputs.root }}
+        POT_IMAGE: ${{ inputs.image }}
+      run: |
+        set -euo pipefail
+        if [ -n "$POT_EXPORT" ]; then
+          "$GITHUB_ACTION_PATH/unpack.sh" "$(realpath -e -- "$POT_EXPORT")" "$(mktemp -u "$RUNNER_TEMP/pot-export.XXXXXX")" >> "$GITHUB_OUTPUT"
+        else
+          if [ -z "$POT_ROOT" ] || [ -z "$POT_IMAGE" ]; then echo "pot-action: give export, or root and image" >&2; exit 2; fi
+          # absolute, as pot runs in working-directory
+          { echo "root=$(realpath -m -- "$POT_ROOT")"; echo "image=$(realpath -m -- "$POT_IMAGE")"; } >> "$GITHUB_OUTPUT"
+        fi
     - name: Load the root's closure image
       shell: bash
       env:
-        POT_IMAGE: ${{ inputs.image }}
+        POT_IMAGE: ${{ steps.export.outputs.image }}
         POT_ENGINE: ${{ inputs.engine }}
       run: |
         set -euo pipefail
@@ -61,9 +85,10 @@ runs:
         "$POT_ENGINE" load --quiet --input "$POT_IMAGE"
     - name: Run pot
       shell: bash
+      working-directory: ${{ inputs.working-directory }}
       env:
         POT_HOME: ${{ steps.install.outputs.home }}
-        POT_ROOT: ${{ inputs.root }}
+        POT_ROOT: ${{ steps.export.outputs.root }}
         POT_ENGINE: ${{ inputs.engine }}
         POT_COMMAND: ${{ inputs.command }}
         POT_VARIABLES: ${{ inputs.variables }}

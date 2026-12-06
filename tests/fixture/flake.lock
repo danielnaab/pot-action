@@ -1,0 +1,66 @@
+{
+  "nodes": {
+    "crane": {
+      "locked": {
+        "lastModified": 1794962885,
+        "narHash": "sha256-zrweT2tXbcWiJMACOhOr2eYFJKVa6g59ouRaZ3BS5Do=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "95e62def851e9d650f0eab63cb4f59a3306e20bd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1795502373,
+        "narHash": "sha256-CiSQ3/bsP5gXG2SQzOgwhqwl9MkBRhQQqJd3YmpaYL4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "5b31ff946309736077f0c4ee23bb85d0a0a1c181",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-26.05",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "pot": {
+      "inputs": {
+        "crane": "crane",
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796511713,
+        "narHash": "sha256-7xb8Qpq2mvYndffvDpPKsDBF+DEqm0/AGMeR7EG0Qd0=",
+        "owner": "danielnaab",
+        "repo": "pot",
+        "rev": "498688fb8cca2c3ecfb5ca03669f41209fcbf514",
+        "type": "github"
+      },
+      "original": {
+        "owner": "danielnaab",
+        "ref": "v0.9.0",
+        "repo": "pot",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": [
+          "pot",
+          "nixpkgs"
+        ],
+        "pot": "pot"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

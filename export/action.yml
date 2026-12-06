@@ -1,0 +1,47 @@
+# pot-action/export: build the ci root's export (root/) for the checkout's commit, in a job where Nix is. A job of
+# its own uploads the result as an artifact; the run job (danielnaab/pot-action, no Nix) downloads it. See
+# README.md ("Export per commit").
+name: pot export
+description: Build pot-action's ci root's export and closure image for this commit's kits (needs Nix)
+inputs:
+  directory:
+    description: The checkout to export (the repository's top), relative to the workspace
+    required: false
+    default: .
+  flake-dir:
+    description: The repository's flake directory, as pot finds it, relative to the checkout (. for the top)
+    required: false
+    default: .
+  out:
+    description: A new folder outside the checkout for root/, root.tar, image.tar and SHA256SUMS (default RUNNER_TEMP/pot-export)
+    required: false
+    default: ""
+outputs:
+  out:
+    description: The folder written (upload root.tar, image.tar and SHA256SUMS from it)
+    value: ${{ steps.export.outputs.out }}
+  root:
+    description: The exported root, a folder
+    value: ${{ steps.export.outputs.root }}
+  image:
+    description: The closure image, a file
+    value: ${{ steps.export.outputs.image }}
+  pot-version:
+    description: The root's pot release; the run's pot-version must name it
+    value: ${{ steps.export.outputs.pot-version }}
+  tree:
+    description: The flake directory's git tree the kits were built from
+    value: ${{ steps.export.outputs.tree }}
+runs:
+  using: composite
+  steps:
+    - name: Export the ci root for this commit
+      id: export
+      shell: bash
+      working-directory: ${{ inputs.directory }}
+      env:
+        POT_FLAKE_DIR: ${{ inputs.flake-dir }}
+        POT_OUT: ${{ inputs.out }}
+      run: |
+        set -euo pipefail
+        exec "$GITHUB_ACTION_PATH/export.sh" "$POT_FLAKE_DIR" "${POT_OUT:-$RUNNER_TEMP/pot-export}"
