@@ -41,7 +41,23 @@ rm -f "$cmdfile"
 
 [ -d "$root" ] || { echo "pot-action: root '$root' is not a folder (an exported root, built where Nix is)" >&2; exit 1; }
 [ -x "$home/bin/pot" ] || { echo "pot-action: $home has no bin/pot: this pot release predates runs without Nix (docs/reference/release.md)" >&2; exit 1; }
+# the export's pot against the tarball's: an export is read by the pot it was built with (pot-action/export writes
+# ROOT/pot-version from the root's pot input); another release may read it otherwise
+have=$(sed -n 's/^VERSION = "\([^"]*\)".*/\1/p' "$home/lib/pot/pot.py" 2>/dev/null | head -n 1)
+[ -n "$have" ] || { echo "pot-action: $home/lib/pot/pot.py names no VERSION" >&2; exit 1; }
+if [ -f "$root/pot-version" ]; then
+  want=$(head -n 1 "$root/pot-version")
+  [ "$want" = "$have" ] || { echo "pot-action: the export was built with pot $want, and pot-version installs pot $have: give pot-version $want (and its sha256), or export with a root on pot $have" >&2; exit 1; }
+else
+  echo "pot-action: $root has no pot-version (not pot-action/export's): its pot is not checked against pot $have" >&2
+fi
 # git at an absolute path too: bin/pot runs no program it finds on PATH
 gitpath=$(command -v git) || { echo "pot-action: git is missing" >&2; exit 1; }
+# pot uses an export's kits only in a checkout of the tree they were built from, unchanged, and says only "its files
+# differ": name what differs here, and leave the refusal to pot (which knows the flake directory)
+if changes=$("$gitpath" status --porcelain=v1 -uall --ignore-submodules=none 2>/dev/null) && [ -n "$changes" ]; then
+  echo "pot-action: the checkout differs from its commit (pot refuses an export's kits for a changed flake directory):" >&2
+  printf '%s\n' "$changes" | sed 's/^/  /' >&2
+fi
 unset POT_HOME POT_ROOT POT_ENGINE   # the action step's, not pot's
 POT_ENGINE_PROGRAM=$enginepath POT_GIT_PROGRAM=$gitpath exec "$home/bin/pot" --root "$root" "$@"
