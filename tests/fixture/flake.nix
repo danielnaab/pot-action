@@ -2,7 +2,7 @@
   description = "pot-action's end-to-end fixture: a repository with one repo kit command, greet, that requests nothing";
 
   # the ci root's pot (root/flake.nix), whose kitsFor builds the bundle
-  inputs.pot.url = "github:danielnaab/pot/v0.9.0";
+  inputs.pot.url = "github:danielnaab/pot/v0.15.1";
   inputs.nixpkgs.follows = "pot/nixpkgs";
 
   outputs = { pot, nixpkgs, ... }:

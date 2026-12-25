@@ -66,8 +66,8 @@ jobs:
       - uses: danielnaab/pot-action@SHA # v0.x.y (the same SHA as the export's)
         with:
           export: ${{ runner.temp }}/pot-export
-          pot-version: 0.9.0
-          pot-sha256: c01e03043ac8e4ea2dfdeb5b803653ccb79026cda2ea170b6e23e6091f63fce0
+          pot-version: 0.15.1
+          pot-sha256: 4729c19b63c0ef5babd0298b0b72e338803044b489efab994a2348fc1f7f7cd8
           command: |
             check-kb
 ```
@@ -85,7 +85,7 @@ repository with one submodule by `tests/fixture.sh`).
 |---|---|
 | `root/` | The exported root (pot's `passthru.exportWith`), with `pot-version` beside pot's files |
 | `root.tar` | The same folder as a tar: an artifact keeps no file modes, and the root's copies of `/bin/sh` and `env` must stay executable |
-| `image.tar` | The root's closure image (`docker load -i`): hundreds of MB (the fixture's 463 MB, notebook-kit's 1.2 GB) |
+| `image.tar` | The root's closure image (`docker load -i`): hundreds of MB (the fixture's 442 MB, notebook-kit's 1.2 GB) |
 | `SHA256SUMS` | `sha256sum` of `root.tar` and `image.tar` |
 
 Upload `root.tar`, `image.tar` and `SHA256SUMS`. The run action, given `export`, checks both files against
@@ -124,7 +124,7 @@ submodule (contract pot-kits/1), so export.sh says so when HEAD has no `.gitmodu
 
 ## The ci root
 
-`root/flake.nix` takes `pot` (`github:danielnaab/pot/v0.9.0`, the release tarball's version) and nixpkgs following
+`root/flake.nix` takes `pot` (`github:danielnaab/pot/v0.15.1`, the release tarball's version) and nixpkgs following
 pot's; `root/root.nix` calls `pot.lib.mkRoot` with the name `ci`, the docker engine (its program only satisfies
 mkRoot: an exported run takes the engine from `POT_ENGINE_PROGRAM`) and the container backend, and nothing else: no
 bindings (no credential, mcp or `nix`), no root kits, no tools beyond pot's standard set, no host paths. Its exports
@@ -186,6 +186,10 @@ locked in `root/flake.lock`) and cache.nixos.org's substitutes.
   and docker were Nix-built. The CI's run job asserts there is no `/nix`.
 - **docker on the runner** gives the runner user root through the docker group; pot's container backend treats the
   engine as trusted, as it does on a host.
+
+Exercised (2026-12-25) with pot v0.15.1, docker 27.5.1: the fixture's export (image 442 MB), then `install.sh` against the
+v0.15.1 tarball (sha256 checked), `unpack.sh`, `docker load` and `run.sh … greet`, which printed greet's line; with an
+untracked file, run.sh named it and pot refused the export's kits. `tests/run-tests.sh`: 22 passed.
 
 Exercised (2026-12-06) on a NixOS workstation, docker 27.5.1: `export.sh` on a scratch clone of notebook-kit with
 `inputs.pot` (v0.9.0) and `kit = own.kit` (46 s warm; image 1.2 GB), then, under `env -i` with a `PATH` of

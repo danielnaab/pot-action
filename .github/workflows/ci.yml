@@ -91,8 +91,8 @@ jobs:
         with:
           export: ${{ runner.temp }}/pot-export
           working-directory: ${{ runner.temp }}/fixture
-          pot-version: 0.9.0
-          pot-sha256: c01e03043ac8e4ea2dfdeb5b803653ccb79026cda2ea170b6e23e6091f63fce0
+          pot-version: 0.15.1
+          pot-sha256: 4729c19b63c0ef5babd0298b0b72e338803044b489efab994a2348fc1f7f7cd8
           command: |
             greet
       # an untracked file: run.sh names it and pot refuses the export's kits
@@ -103,8 +103,8 @@ jobs:
         with:
           export: ${{ runner.temp }}/pot-export
           working-directory: ${{ runner.temp }}/fixture
-          pot-version: 0.9.0
-          pot-sha256: c01e03043ac8e4ea2dfdeb5b803653ccb79026cda2ea170b6e23e6091f63fce0
+          pot-version: 0.15.1
+          pot-sha256: 4729c19b63c0ef5babd0298b0b72e338803044b489efab994a2348fc1f7f7cd8
           command: |
             greet
       - if: steps.dirty.outcome != 'failure'
