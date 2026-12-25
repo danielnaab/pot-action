@@ -85,7 +85,7 @@ repository with one submodule by `tests/fixture.sh`).
 |---|---|
 | `root/` | The exported root (pot's `passthru.exportWith`), with `pot-version` beside pot's files |
 | `root.tar` | The same folder as a tar: an artifact keeps no file modes, and the root's copies of `/bin/sh` and `env` must stay executable |
-| `image.tar` | The root's closure image (`docker load -i`): hundreds of MB (the fixture's 463 MB, notebook-kit's 1.2 GB) |
+| `image.tar` | The root's closure image (`docker load -i`): hundreds of MB (the fixture's 442 MB, notebook-kit's 1.2 GB) |
 | `SHA256SUMS` | `sha256sum` of `root.tar` and `image.tar` |
 
 Upload `root.tar`, `image.tar` and `SHA256SUMS`. The run action, given `export`, checks both files against
