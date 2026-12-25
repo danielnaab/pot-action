@@ -2,7 +2,7 @@
   description = "pot-action's ci root: the root a GitHub consumer's pot run exports, per commit, with its own kits";
 
   # the release tarball's pot: a consumer's pot-version must name this one (run.sh refuses another)
-  inputs.pot.url = "github:danielnaab/pot/v0.15.1";
+  inputs.pot.url = "github:danielnaab/pot/v0.15.2";
   inputs.nixpkgs.follows = "pot/nixpkgs";
 
   outputs = { self, pot, nixpkgs }:
