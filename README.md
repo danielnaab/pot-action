@@ -66,8 +66,8 @@ jobs:
       - uses: danielnaab/pot-action@SHA # v0.x.y (the same SHA as the export's)
         with:
           export: ${{ runner.temp }}/pot-export
-          pot-version: 0.15.2
-          pot-sha256: 96f9048975d5965acacf22c42ef59593c27f625b080a52a49565ef8baf9ed7c8
+          pot-version: 0.17.0
+          pot-sha256: 3aa46df9c2575da69074a4f7425afe9c4fb8ce054d22668083ce4827b522e802
           command: |
             check-kb
 ```
@@ -124,7 +124,7 @@ submodule (contract pot-kits/1), so export.sh says so when HEAD has no `.gitmodu
 
 ## The ci root
 
-`root/flake.nix` takes `pot` (`github:danielnaab/pot/v0.15.2`, the release tarball's version) and nixpkgs following
+`root/flake.nix` takes `pot` (`github:danielnaab/pot/v0.17.0`, the release tarball's version) and nixpkgs following
 pot's; `root/root.nix` calls `pot.lib.mkRoot` with the name `ci`, the docker engine (its program only satisfies
 mkRoot: an exported run takes the engine from `POT_ENGINE_PROGRAM`) and the container backend, and nothing else: no
 bindings (no credential, mcp or `nix`), no root kits, no tools beyond pot's standard set, no host paths. Its exports
